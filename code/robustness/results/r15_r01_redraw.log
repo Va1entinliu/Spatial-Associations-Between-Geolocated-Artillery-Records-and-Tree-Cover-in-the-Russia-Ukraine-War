@@ -1,0 +1,33 @@
+points 2023-2024 26,571; with a side 26,568; within 60 km, on land 23,748; mapped category 19,230; keyword screen 5,158 (4,279 descriptions)
+Report: radius 30 km, band +-2 km               64 s
+15: radius 15 km                                34 s
+15: radius 45 km                               107 s
+15: band +-1 km                                106 s
+15: band +-3 km                                 53 s
+1a: no front condition                          24 s
+                           version    sample sets sets_with_5 record_share
+ Report: radius 30 km, band +-2 km   Russian 1032        1031         54.5
+ Report: radius 30 km, band +-2 km Ukrainian  349         349         59.9
+                  15: radius 15 km   Russian 1032        1032         54.5
+                  15: radius 15 km Ukrainian  349         349         59.9
+                  15: radius 45 km   Russian 1032        1030         54.5
+                  15: radius 45 km Ukrainian  349         349         59.9
+                   15: band +-1 km   Russian 1032        1029         54.5
+                   15: band +-1 km Ukrainian  349         348         59.9
+                   15: band +-3 km   Russian 1032        1032         54.5
+                   15: band +-3 km Ukrainian  349         349         59.9
+            1a: no front condition   Russian 1032        1032         54.5
+            1a: no front condition Ukrainian  349         349         59.9
+ random_share  gap lower_bound largest_reshuffle     p sets_per_block
+         19.8 34.7        31.7               4.5 0.001           1.65
+         15.8 44.1        38.8               7.3 0.001           1.26
+         20.9 33.6        30.3               4.8 0.001           1.65
+         17.3 42.6        37.4               7.9 0.001           1.26
+         19.5 34.9        31.8               5.4 0.001           1.65
+         15.9 44.0        38.8               8.6 0.001           1.26
+         20.2 34.3        31.1               5.5 0.001           1.65
+         15.3 44.6        39.6               8.1 0.001           1.26
+         19.8 34.6        31.5               4.5 0.001           1.65
+         16.6 43.3        38.2               8.6 0.001           1.26
+         18.9 35.6        32.6               5.0 0.001           1.65
+         17.0 42.9        37.9               7.8 0.001           1.26

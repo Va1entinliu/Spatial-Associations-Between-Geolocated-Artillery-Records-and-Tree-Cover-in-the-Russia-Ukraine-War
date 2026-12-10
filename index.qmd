@@ -1,137 +1,533 @@
 ---
-title: "Coup-Proofing via Capital Relocation"
-subtitle: "PPOL 6805 / DSAN 6750: GIS for Spatial Data Science"
+title: "Spatial Associations Between Geolocated Artillery Records and Tree Cover in the Russia–Ukraine War, 2023–2024"
+subtitle: "Final Project for PPOL 6805: GIS for Spatial Data Science"
 authors:
-  - name: Jeff Jacobs
-    email: jj1088@georgetown.edu
+  - name: "Yuxuan Liu"
     affiliation: Georgetown University
     corresponding: true
-df-print: kable
-bibliography: GIS_Manuscript.bib
+abstract: |
+  This report asks whether geolocated artillery records from the Russia–Ukraine war fall on tree cover more often than the land around them. The sample holds 1,381 artillery records from 2023–2024 (1,032 Russian, 349 Ukrainian), identified in the Ukraine Control Map archive. Each record is matched with up to five random points from the same 30 km circle and distance behind the weekly front line, and every point takes the class of its 10 m ESA WorldCover 2021 pixel. Russian records lie on tree cover in 54.5% of cases against 19.8% of their random points; Ukrainian records in 59.9% against 15.8%. A within-set reshuffling test rejects the null hypothesis of equal shares for both sides (one-sided p = 0.001), and the result holds under four robustness checks. It describes recorded artillery, not all artillery positions.
+bibliography: references.bib
 csl: chicago-17-no-url.csl
-title-block-banner: "#E69F0095"
-title-block-banner-color: "black"
+title-block-banner: "#1d4d33"
+title-block-banner-color: "white"
 format:
   html:
     df-print: kable
-    include-in-header:
-      text: |
-        <script type='module' src='https://js.arcgis.com/4.34/embeddable-components/'></script>
-  pdf:
-    # https://quarto.org/docs/reference/formats/pdf.html
-    link-citations: true
 prefer-html: true
 ---
 
 ## Introduction
 
-Several previous studies have found robust relationships between spatial properties of a country's **capital city** and that country's propensity for ethnic and political **conflict** and **"instability"**.
-
-Perceptions of this linkage also have an effect on "coup-proofing" decisions made by national governments. A recent BBC interview with Equatorial Guinea's President Teodoro Obiang, for example, highlighted this as a factor behind his decision to relocate the capital city:
-
-> It's the remoteness of Oyala that makes it so appealing to President Obiang. In a rare interview he described how rebels had recently plotted a seaborne assault on his palace in the current capital, Malabo. 'We need a secure place for my government and for future governments. That's why we have created Oyala, to guarantee the government of Equatorial Guinea.' [@sackur_equatorial_2012]
-
-This case is far from exceptional, as an even more recent *Washington Post* article points out with respect to Myanmar's decision to move its capital from Yangon to Naypyidaw:
-
-> Analysts have described the decision as motivated by a desire to secure the military’s seat of power from any threat of protests or invasions. [@berger_myanmars_2021]
-
-Most of these studies, however, are based on observations of **conflict events**. In this study, we study the more fundamental variable of a capital's distance from the **population centroid** of the country.
+Open-source investigators have geolocated tens of thousands of photographs and videos from the Russia–Ukraine war, and many of them show artillery. Artillery doctrine treats concealment as a basic requirement of a gun position, and studies of the war describe crews hiding guns in tree lines and woodblocks [@atp3_09_50; @watling2023; @watling2025emergent]. This report asks whether that concern is visible in the archived records: do geolocated artillery records from 2023–2024 fall on tree cover more often than the land around them?
 
 ## Literature Review
 
-@campante_capital_2019 analyzes the relationship between the distance to a **capital city** and the **appearance of conflict** in a given country. Their two key findings are that:
+### Artillery concealment in doctrine
 
-> Conflict is more likely to emerge (and dislodge incumbents) closer to the capital
+Openly available military regulations and textbooks show that armies, and artillery units in particular, stress concealment. Ukraine's *Combat Regulation of the Mechanized and Tank Troops* directs units to use the masking properties of forest, ravines and reverse slopes against precision weapons, and forbids positions next to conspicuous landmarks [@ua_mtv2016]; its *Artillery Training Course (KPA-2020)* has umpires check the camouflage of gun positions [@ua_kpa2020]. The Ukrainian textbook *Camouflage of Troops and Facilities: Protection against Precision Weapons* places gun pits under tree crowns in forest [@pugach2022], and the Russian textbook *Camouflage of Weapons, Equipment and Facilities* notes that deciduous woods lose their masking value after leaf fall while coniferous woods keep it all year [@korolev2015]. None of these texts names tree belts as such; they prescribe the masking properties of terrain in general, with forest as the main example.
 
-and
+US doctrine is more explicit about trees. The manual for the cannon battery asks for positions that offer "cover and concealment with emphasis on concealment", recommends natural features such as interior tree lines, and routes vehicles into the position along tree lines [@atp3_09_50]. The camouflage manual calls forests the best natural screen against optical reconnaissance, notes that canopy also lowers a vehicle's thermal signature, and warns that deciduous forest conceals less when the trees are bare [@attp3_34_39]. Current US training lists tree lines among the criteria for choosing artillery position areas [@quinn2024paa].
 
-> Isolated capitals are associated with misgovernance.
+### Concealment in the Russia–Ukraine war
 
-This first finding is illustrated in @fig-conflict-dist.
+Field artillery was central to both armies in the first two years of the full-scale invasion, and @swietochowski2023, drawing on interviews with Ukrainian officers, describes the attention paid to concealment and exposure. Field studies show how this played out. In 2023 Russian batteries stopped digging gun positions: a battery hid in a woodblock and moved out to a prepared firing point for each salvo [@watling2023]. The growth of Russian reconnaissance drones and loitering munitions during 2023 made Ukrainian guns a priority target [@kofman2024; @watling2023stormbreak; @watling2024offensive]. Reporting from 2024 describes a Ukrainian self-propelled gun rotating between hiding spots under tree cover [@peleschuk2024fire], and by 2025 Ukrainian howitzers were almost always operated from positions dug into tree lines [@watling2025emergent].
 
-![The "core" finding in @campante_capital_2019, where the probability of conflict decreases with distance from a national capital, and where this effect is *greater* for less-dense states.](images/conflict_dist.svg){#fig-conflict-dist}
+The current literature therefore supports a directional hypothesis: more tree cover under recorded artillery.
 
-Within the political economy literature, a series of studies starting with @nunn_ruggedness_2012 have shown how the effects of geospatial features like "terrain ruggedness" can differ wildly (e.g., can flip signs) between African and non-African states due to the history of slave-raiding and its effect on societal levels of trust [@nunn_slave_2011]. @herbst_states_2000 thus "zooms in" specifically on the effect of capital-to-population distance on political instability within Sub-Saharan Africa.
+### Methods for testing whether points favour an environment
 
-This historically-informed focus on postcolonial state-building provides a more nuanced view, wherein the single independent variable (distance to national capital) used in studies like @campante_capital_2019 is disaggregated into something like "distribution of major population centers relative to national capital".
+Studies that ask whether observed points fall in a given environment more often than expected compare the points with locations that were available. Use–availability designs in ecology compare used locations with random locations from a study area [@johnson1980; @manly2002]; point-process tests and presence-background models such as MaxEnt compare the points with the whole study window [@berman1986; @phillips2006]; conflict studies relate conflict to the forest share of grid cells [@buhaug2006; @rustad2008]. These approaches use one availability distribution for the whole area, so their results depend on how that area is drawn [@northrup2013].
 
-This disaggregation, in turn, allows **first-order** and **second-order** GIS measures to be used to define and test hypotheses about the relationship between geography and political instability. First, "population centers" are defined based on first-order **population intensity functions**: subregions whose mean population intensity is above a certain threshold are interpreted as potentially "rebellious" population centers, over which that the central government in the capital aims to maximize control^[Sociologically, @herbst_states_2000 thus follows the "Weberian" definition of the state, as the entity possessing a monopoly over the legally-legitimized use of violence over a certain territory [@weber_vocation_1919].]. The *difficulty* of exerting this control is then defined based on a second-order **pairwise correlation functions**, where greater average distances between *pairs* of population centers are hypothesized to cause greater instability.
+On a front that moves every week, one study area would mix tree cover with where the fighting was. We therefore follow matched designs, which give each observation its own available set: paired logistic regression and step-selection functions in ecology [@compton2002; @fortin2005], and the matched case-control study in epidemiology [@mantel1959]. Each record forms a set with random points from a 30 km circle at the same distance behind the weekly front line, which is the boundary between Russian- and Ukrainian-held settlements in VIINA [@zhukov2023; @viina2023]. The record label is then reshuffled within sets, a matched form of the random labelling test run as a Monte Carlo test [@diggle1991; @besag1977]. Matching removes differences between regions, periods and depth behind the line, so the test asks only whether records favour tree cover locally.
 
-As shown in @fig-5-2, for example, @herbst_states_2000 classifies the Democratic Republic of the Congo as a state with "difficult" population density based on these criteria, since the **capital** and largest city (Kinshasa) in the far west of the country is extremely distant from the next two largest cities (Mbuji-Mayi near the direct center and Lubumbashi in the far southeast). In contrast, Benin's population density is classified as "favorable", as density decreases with almost perfect exponential decay per increase in distance from the capital (Porto-Novo) and largest city (Cotonou), both in the far south of the country.
+## Data
 
-:::: {layout="[1,1]" layout-align="center"}
+Four sources are used:
 
-![Example countries with population distributions classified as "favorable" (with respect to centralized state power and stability) in @herbst_states_2000](images/fig5-2.svg){#fig-5-2 fig-align="center"}
+- **Ukraine Control Map archive** [@projectowl_ucm] (daily KMZ snapshots, 2023–2024). The Ukraine Control Map is an open-source map of the war maintained by the Project Owl team; each geolocated point carries a date, a short description, a link to the source post and a code for the side it belongs to. The archive holds 26,571 geolocated points for 2023–2024.
+- **ESA WorldCover 2021 v200** [@zanaga2022; @esa2022]: global land cover at 10 m in 11 classes; class 10 is tree cover. Five tiles (about 270 MB) cover the study area.
+- **VIINA 2.0** [@viina2023]: daily territorial control of populated places, with a polygon around each place (a Thiessen tessellation). Each week a place takes its most frequent status, and a contested place keeps its previous holder. The front line of the week is made of the polygon edges between a Russian-held and a Ukrainian-held place; in Kharkiv and Sumy oblasts the state border next to Ukrainian-held places also counts. It gives each point its signed distance to the line, positive on its own side.
+- **Natural Earth** admin-1 boundaries [@naturalearth], for the map only.
 
-![Example countries with population distributions classified as "difficult" (with respect to centralized state power and stability) in @herbst_states_2000](images/fig5-4.svg){#fig-5-4 fig-align="center"}
+The raw files (about 2 GB) are not included in this repository; the files in `data/` were built from them ([Reproducibility](#sec-reproducibility)). The test reads the WorldCover pixel under each point at full resolution; the maps show a coarsened version because the full-resolution rasters are too large to display.
 
-::::
+@tbl-sample-flow shows how the sample was built. Points were kept if they lay within 60 km of the front line and on land, and belonged to a mapped object category. A broad keyword screen then kept 5,158 points with artillery terms in their description. Claude Opus 5.5, a large language model, read each of the 4,279 distinct descriptions and classified whether the object at the point is artillery. Descriptions of the type "artillery shells X" are ambiguous, because the point may mark the gun or its target. For these, and for descriptions that could not be classified, the archive's side code decided: when the code is the firing side, the point is the firing position and the record is kept; when it is the side being hit, the point is the target and the record is dropped. As a spot check, the author read a sample of 50 screened descriptions, stratified by the identification result, and classified them by hand; agreement with Claude was 100%. The final sample has 1,381 artillery records (1,032 Russian, 349 Ukrainian), dated between January 2023 and December 2024.
+
+```{r}
+#| label: load-data
+library(ggplot2)
+root <- if (file.exists("data/matched_sets.csv")) "." else ".."   # project folder (".." when run from docs/)
+points <- read.csv(file.path(root, "data", "matched_sets.csv"))         # records and their matched random points
+records <- read.csv(file.path(root, "data", "artillery_records.csv"))   # one row per artillery record
+flow <- read.csv(file.path(root, "data", "sample_flow.csv"))
+```
+
+```{r}
+#| label: tbl-sample-flow
+#| tbl-cap: "From the Ukraine Control Map archive to the final sample of artillery records."
+flow$count <- format(flow$count, big.mark = ",")
+knitr::kable(flow, col.names = c("Step", "Count", "Note"), align = "lrl")
+```
 
 ## Methodology
 
-The **population centroids** we use herein might require some explanation, since the term "centroid" can be ambiguous. Here, we draw on the population centroid definition (along with the data) used in @hall_population_2019.
+### Hypothesis
+
+The question concerns a first-order property of the point pattern: where artillery records fall, not how records relate to one another. For each side, let π~artillery~ be the probability that an artillery record falls on a tree-cover pixel, and π~random~ the same probability for land the unit could have used at that place, time and depth behind the line.
+
+- H~0~: π~artillery~ = π~random~
+- H~1~: π~artillery~ > π~random~ (one-sided)
+
+H~1~ is directional because the literature on concealment points to more tree cover, not less. The test is run separately for the Russian sample (`r format(sum(records$side == "Russian"), big.mark = ",")` records) and the Ukrainian sample (`r format(sum(records$side == "Ukrainian"), big.mark = ",")` records).
+
+### Step 1: a matched set for every record
+
+A record is only informative when it is compared with land that was actually available to the unit. Each record is therefore given its own set of random comparison points (@fig-matched-set, panels 1–2):
+
+1. Draw a circle with a radius of 30 km around the record.
+2. Draw candidate points uniformly at random inside the circle.
+3. Keep a candidate only if it is on land (not open water, inside the land-cover map) and lies at about the same depth as the record: its distance to the front line in the record's week must be within 2 km of the record's own distance *d*, on the same side of the line. The kept points therefore lie in a narrow band about 4 km wide that runs parallel to the front line, from *d* − 2 to *d* + 2 km behind it.
+4. Stop at five kept points (or after 300 candidates).
+
+The `r format(nrow(records), big.mark = ",")` records received `r format(sum(points$role == "random"), big.mark = ",")` random points, almost all of them five per record. Because a record and its random points share the same area, week and depth behind the line, differences between regions, periods and front-line depth cancel out within each set.
+
+### Step 2: a value for every point from the land-cover map
+
+Every point, record or random, takes the class of the ESA WorldCover 2021 pixel (10 m) it falls in. A point on tree cover (class 10) is coded 1, a point on any other class 0 (@fig-matched-set, panel 3).
+
+```{r}
+#| label: fig-matched-set
+#| fig-cap: "How one matched set is built and scored, using a real record of the sample (a Russian artillery record of 22 June 2024 in Donetsk oblast). 1: a 30 km circle is drawn around the record. 2: random points are kept only in a narrow band that matches the record (dashed: the front line in that week; d: the record's distance to it, 6.7 km; blue: the band, d ± 2 km, that is 4.7–8.7 km behind the Russian line); the first five land points are kept. 3: every point takes the value of the 10 m WorldCover pixel under it. Background in panels 1–2: tree cover coarsened to about 100 m cells, for display only."
+#| fig-width: 8.4
+#| fig-height: 7.9
+#| column: page-right
+#| code-fold: true
+#| code-summary: "Code: matched-set figure"
+#| file: !expr file.path(root, "R", "matched_set_schematic.R")
+```
+
+### Step 3: the gap in each set and the test statistic
+
+Number the sets of one side $i = 1, \dots, n$. In set $i$, let $Y_{i0}$ be the value of the record and $Y_{i1}, \dots, Y_{im_i}$ the values of its $m_i$ random points (1 = tree cover, 0 = other; $m_i = 5$ for almost all sets). The gap of set $i$ is the record's value minus the average of its random points:
+
+$$
+g_i = Y_{i0} - \frac{1}{m_i} \sum_{j=1}^{m_i} Y_{ij}.
+$$
+
+In the example of @fig-matched-set the record is on tree cover ($Y_{i0} = 1$) and three of its five random points are (average 0.6), so $g_i = 1 - 0.6 = +0.4$. The test statistic is the average gap over all sets of a side, in percentage points:
+
+$$
+T = \frac{100}{n} \sum_{i=1}^{n} g_i .
+$$
+
+Under H~0~, $T$ is close to 0; under H~1~ it is positive.
+
+### Step 4: within-set reshuffling (Monte Carlo test)
+
+Under H~0~ the record is just one more draw from the land around it, so it should not matter which point of a set carries the label "record". Each reshuffle $b$ therefore picks, in every set, one of its $m_i + 1$ points $j = 0, \dots, m_i$ at random, say point $k_i$, to play the record, and recomputes the gap with the other points as random points:
+
+$$
+g_i^{(b)} = Y_{ik_i} - \frac{1}{m_i} \sum_{j = 0,\, j \neq k_i}^{m_i} Y_{ij}, \qquad
+T^{(b)} = \frac{100}{n} \sum_{i=1}^{n} g_i^{(b)} .
+$$
+
+Labels are reassigned only within each set, never across sets; this is the matched version of the random labelling test from Week 10. Repeating this $B = 999$ times gives the distribution of $T$ under H~0~. The one-sided p-value counts the reshuffles that reach the observed value, plus the observed value itself:
+
+$$
+p = \frac{1 + \sum_{b=1}^{B} \mathbf{1}\{T^{(b)} \ge T\}}{B + 1},
+$$
+
+where $\mathbf{1}\{\cdot\}$ is 1 if the condition holds and 0 otherwise. H~0~ is rejected at the 5% level if $p \le 0.05$. With 999 reshuffles the smallest possible p-value is $1/1000 = 0.001$, reached when no reshuffle is as large as $T$.
+
+### Step 5: how large is the gap?
+
+Records close together in space and time are not independent. To give a cautious lower bound for $T$, sets are grouped into blocks of 10 km × 10 km × one calendar month. The blocks are resampled with replacement 999 times, $T$ is recomputed from each resample, and the 5th percentile of these values is reported as a one-sided 95% lower bound. A lower bound above 0 means the gap stays positive even when nearby sets are treated as dependent.
 
 ## Exploratory Data Analysis (EDA)
 
-Here we plot the base GIS objects we're analyzing: the location of each **capital city** (in purple) and each **population centroid** (in yellow).
+The records lie along the whole front, from Kharkiv oblast to Kherson oblast; more than half are in Donetsk oblast (736), followed by Zaporizhzhia (185), Luhansk (177) and Kherson (156) (@fig-map). Dark dots are records on a tree-cover pixel. In both samples, records fall on tree cover far more often than their matched random points (@fig-tree-share); the next section tests whether a difference this large could arise by chance.
 
 ```{r}
-#| label: imports
-library(tidyverse) |> suppressPackageStartupMessages()
-library(sf) |> suppressPackageStartupMessages()
-library(mapview) |> suppressPackageStartupMessages()
-# Fixes "API Key Required" message
-mapviewOptions(basemaps = c("Esri.WorldGrayCanvas","Stadia.AlidadeSmoothDark","OpenStreetMap", "Esri.WorldImagery", "OpenTopoMap"))
-library(units) |> suppressPackageStartupMessages()
-cb_palette <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
+#| label: fig-map
+#| fig-cap: "The 1,381 artillery records. Dot colour: the class of the 10 m WorldCover pixel under the record. Background: ESA WorldCover 2021 tree cover within 30 km of a record. The original 10 m pixels are too large to display, so each cell of about 0.5 km shows the share of its 10 m pixels that are tree cover; this layer is for display only."
+#| fig-height: 6.5
+#| code-fold: true
+#| code-summary: "Code: interactive map"
+#| file: !expr file.path(root, "R", "forest_pixel_map.R")
 ```
 
 ```{r}
-#| label: load-eda
-merged_long_sf <- readRDS("data/merged_long_sf.rds")
-mapview(merged_long_sf, zcol="name", cex=4, label="geounit")
-```
-
-We then construct an **area-normalized** measure of capital-centroid distance $\text{dist}^{\textsf{AN}}$, using the formula
-
-$$
-\text{dist}^{\textsf{AN}}_i = \text{dist}_i / \sqrt{\text{area}_i}.
-$$
-
-A plot of this measure by country looks as follows:
-
-```{r}
-#| label: plot-area
-merged_area_sf <- readRDS("data/merged_area_sf.rds")
-# Uncomment to export to geojson
-# merged_area_sf |> st_write("data/merged_area_sf.geojson")
-mapview(merged_area_sf, zcol="scaled_dist")
-```
-
-If the data was too big for `mapview`, the following is the same map hosted on ArcGIS and embedded here:
-
-<!-- Add custom element to <body> of your page -->
-<arcgis-embedded-map style="height:600px;width:100%;" item-id="138b4cf3f5e54863bd76d97b515124b1" theme="light" heading-enabled legend-enabled share-enabled center="12.539048194882033,32.107397539485724"scale="147914381.8978885" portal-url="https://georgetownuniv.maps.arcgis.com"></arcgis-embedded-map>
-
-## Hypothesis Testing (Regression)
-
-```{r}
-#| label: load-regression-data
-merged_sub_sf <- readRDS("data/merged_sub_sf.rds")
-merged_sub_sf |> head()
+#| label: plot-style
+#| code-fold: true
+#| code-summary: "Code: plot style"
+ink <- "#191919"; ink2 <- "#666666"
+series <- c("Artillery records" = "#257de0", "Matched random points" = "#f47230")
+theme_report <- theme_minimal(base_size = 11) +
+  theme(text = element_text(colour = ink), axis.text = element_text(colour = ink2),
+        axis.title = element_text(colour = ink2), plot.caption = element_text(colour = ink2, hjust = 0),
+        panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
+        panel.grid.major.y = element_line(colour = "#e7e7e7", linewidth = .3),
+        axis.line.x = element_line(colour = "#c2c2c2", linewidth = .4), legend.position = "top",
+        legend.justification = "left", legend.title = element_blank(), plot.title.position = "plot",
+        strip.text = element_text(colour = ink, face = "bold", hjust = 0))
+pct <- function(x) sprintf("%.1f%%", x)
+side_label <- function(side) {
+  n <- table(points$side[points$role == "record"])[side]
+  sprintf("%s sample\n(%s records)", side, format(as.vector(n), big.mark = ",", trim = TRUE))
+}
 ```
 
 ```{r}
-#| label: plot-regression
-merged_sub_sf |> ggplot(aes(x=scaled_dist, y=total_score, label=NAME_ENGLI)) +
-  geom_point() +
-  geom_smooth(method='lm', formula= y~x) +
-  geom_text(size=4, nudge_y = 0.075) +
-  theme_classic()
+#| label: fig-tree-share
+#| fig-cap: "Share of points on an ESA WorldCover 2021 tree-cover pixel (class 10): artillery records against their matched random points."
+#| fig-width: 7.5
+#| fig-height: 4.4
+#| code-fold: true
+#| code-summary: "Code: bar chart"
+share <- aggregate(on_tree ~ side + role, points, function(x) 100 * mean(x))
+share$group <- factor(ifelse(share$role == "record", names(series)[1], names(series)[2]), levels = names(series))
+share$sample <- side_label(share$side)
+ggplot(share, aes(sample, on_tree, fill = group)) +
+  geom_col(position = position_dodge(width = .62), width = .56, colour = "white", linewidth = .6) +
+  geom_text(aes(label = pct(on_tree)), position = position_dodge(width = .62), vjust = -.5, size = 3.6, colour = ink) +
+  scale_fill_manual(values = series) +
+  scale_y_continuous(limits = c(0, 70), breaks = seq(0, 70, 10), labels = function(x) paste0(x, "%"),
+                     expand = expansion(mult = c(0, .02))) +
+  labs(x = NULL, y = NULL) +
+  theme_report
 ```
 
-## Discussion
+## Hypothesis Testing
+
+The test uses the land-cover value stored for each point. When the WorldCover tiles are available, the chunk below reads the pixel under every point again and checks it against the stored value.
+
+```{r}
+#| label: pixel-values
+tiles <- Sys.glob(file.path(root, "..", "..", "ESA_WorldCover_2021", "*_Map.tif"))   # raw rasters, not in the repository
+if (length(tiles) == 5) {
+  pixel_class <- terra::extract(terra::vrt(tiles), as.matrix(points[, c("lon", "lat")]))[[1]]
+  points$tree <- as.integer(pixel_class == 10)                 # class 10 is tree cover
+  stopifnot(all(points$tree == points$on_tree))
+  cat(sprintf("Pixel under all %s points read from the rasters: same as the stored values\n",
+              format(nrow(points), big.mark = ",")))
+} else {
+  points$tree <- points$on_tree
+}
+```
+
+```{r}
+#| label: test-functions
+B <- 999
+
+# One row per set: column 1 is the record, columns 2 to 6 are its random points (NA if fewer than five).
+as_sets <- function(d) {
+  d <- d[order(d$set, d$role != "record"), ]
+  column <- ave(d$set, d$set, FUN = seq_along)
+  sets <- matrix(NA_real_, length(unique(d$set)), 6)
+  sets[cbind(match(d$set, unique(d$set)), column)] <- d$tree
+  sets
+}
+
+# Gap of every set when the point in column pick[i] of set i plays the artillery record.
+set_gaps <- function(sets, pick) {
+  x <- sets[cbind(seq_len(nrow(sets)), pick)]
+  x - (rowSums(sets, na.rm = TRUE) - x) / (rowSums(!is.na(sets)) - 1)
+}
+
+# Within-set reshuffles: in each, one point of every set is picked at random to play the record.
+reshuffle <- function(sets) {
+  n_points <- rowSums(!is.na(sets))
+  replicate(B, mean(set_gaps(sets, pmin(floor(runif(nrow(sets)) * n_points) + 1, n_points))))
+}
+
+# Block bootstrap: blocks are 10 km cells by calendar month; one-sided 95% lower bound.
+lower_bound <- function(gap, block) {
+  total <- as.vector(tapply(gap, block, sum))
+  n <- as.vector(tapply(gap, block, length))
+  w <- rmultinom(B, length(n), rep(1, length(n)))
+  quantile(colSums(w * total) / colSums(w * n), .05, names = FALSE)
+}
+```
+
+```{r}
+#| label: run-test
+set.seed(20261126)    # order: Russian reshuffles, Russian blocks, Ukrainian reshuffles, Ukrainian blocks
+reshuffled <- list()
+results <- NULL
+for (side in c("Russian", "Ukrainian")) {
+  d <- points[points$side == side, ]
+  sets <- as_sets(d)
+  record <- d[d$role == "record", ]
+  record <- record[order(record$set), ]
+  gap <- set_gaps(sets, rep(1, nrow(sets)))                    # column 1: the real record
+  null <- reshuffle(sets)
+  bound <- lower_bound(gap, paste(floor(record$x_km / 10), floor(record$y_km / 10), record$month))
+  count <- sum(null >= mean(gap) - 1e-12)                      # reshuffles at least as large as the observed gap
+  reshuffled[[side]] <- null
+  results <- rbind(results, data.frame(
+    sample = side, records = nrow(sets), random_points = sum(d$role == "random"),
+    record_share = 100 * mean(sets[, 1]), random_share = 100 * mean(d$tree[d$role == "random"]),
+    gap = 100 * mean(gap), lower_bound = 100 * bound,
+    largest_reshuffle = 100 * max(null), as_large = count, p = (count + 1) / (B + 1)))
+}
+ru <- results[results$sample == "Russian", ]
+ua <- results[results$sample == "Ukrainian", ]
+pts <- function(x) sprintf("%+.1f", x)
+# share of records that would have to sit on tree cover while their true position had the tree share of their
+# random points, for that error alone to produce the gap: random + f * (100 - random) = record
+needed <- function(r) sprintf("%.0f%%", 100 * r$gap / (100 - (r$record_share - r$gap)))
+```
+
+Russian records fall on tree cover in `r pct(ru$record_share)` of cases, against `r pct(ru$random_share)` of their matched random points; the average gap within sets is `r pts(ru$gap)` percentage points. For Ukrainian records the shares are `r pct(ua$record_share)` and `r pct(ua$random_share)`, a gap of `r pts(ua$gap)` points (@tbl-results). No reshuffle comes close: the largest reshuffled gap is `r pts(ru$largest_reshuffle)` points in the Russian sample and `r pts(ua$largest_reshuffle)` in the Ukrainian (@fig-reshuffles), so the one-sided p-value is `r sprintf("%.3f", ru$p)` in both, the smallest possible with 999 reshuffles. The block bootstrap puts the one-sided 95% lower bound of the gap at `r pts(ru$lower_bound)` and `r pts(ua$lower_bound)` points.
+
+H~0~ is rejected for both samples.
+
+```{r}
+#| label: tbl-results
+#| tbl-cap: "One-sided test of H~0~: π~artillery~ = π~random~ against H~1~: π~artillery~ > π~random~. Gaps in percentage points."
+#| column: page-right
+knitr::kable(data.frame(
+  "Sample" = results$sample,
+  "Artillery records" = format(results$records, big.mark = ",", trim = TRUE),
+  "Random points" = format(results$random_points, big.mark = ",", trim = TRUE),
+  "Records on tree cover" = pct(results$record_share),
+  "Random points on tree cover" = pct(results$random_share),
+  "Gap" = pts(results$gap),
+  "95% one-sided lower bound" = pts(results$lower_bound),
+  "Largest reshuffled gap" = pts(results$largest_reshuffle),
+  "One-sided p" = sprintf("%.3f", results$p),
+  check.names = FALSE), align = "lrrrrrrrr")
+```
+
+```{r}
+#| label: fig-reshuffles
+#| fig-cap: "Average gap in 999 within-set reshuffles (bars) against the observed gap (line)."
+#| fig-width: 7.5
+#| fig-height: 5
+#| code-fold: true
+#| code-summary: "Code: reshuffle histograms"
+long <- data.frame(sample = rep(side_label(results$sample), each = B),
+                   gap = 100 * c(reshuffled$Russian, reshuffled$Ukrainian))
+obs <- data.frame(sample = side_label(results$sample), gap = results$gap,
+                  text = sprintf("Observed gap\n%s points\np = %.3f", pts(results$gap), results$p))
+ggplot(long, aes(gap)) +
+  geom_histogram(binwidth = 1, boundary = 0, fill = "#257de0", colour = "white", linewidth = .3) +
+  geom_vline(data = obs, aes(xintercept = gap), colour = ink, linewidth = .7) +
+  geom_text(data = obs, aes(x = gap, y = Inf, label = text), hjust = 1.08, vjust = 1.3, size = 3.3, colour = ink,
+            lineheight = .95) +
+  facet_wrap(~sample, ncol = 1) +
+  scale_x_continuous(limits = c(-15, 50), breaks = seq(-10, 50, 10),
+                     labels = function(x) ifelse(x == 0, "0", sprintf("%+d", x))) +
+  scale_y_continuous(expand = expansion(mult = c(0, .08))) +
+  labs(x = "Average gap in tree-cover share (percentage points)", y = "Reshuffles") +
+  theme_report
+```
+
+## Robustness Checks {#sec-robustness}
+
+Four checks repeat the test, each changing one choice of the design. They use the test functions and random seed above; the scripts are in `code/robustness/`.
+
+- **Positional error.** Instead of the class of the pixel under it, every point, record or random, takes the share of tree-cover pixels whose centres lie within 10, 20 or 30 m of it.
+- **Matched sets.** The circle around each record has a radius of 15 or 45 km instead of 30 km, or the depth band is ±1 or ±3 km instead of ±2 km.
+- **Front line.** The front condition is dropped, so the random points are the first five land points in the 30 km circle.
+- **Bootstrap blocks.** The blocks for the lower bound are 50 km × one calendar quarter or 100 km × the whole period instead of 10 km × one month. Gaps and p-values do not change; only the lower bound can.
+
+```{r}
+#| label: tbl-robustness
+#| tbl-cap: "Robustness checks: the gap and its one-sided 95% lower bound, in percentage points, when one choice of the design is changed."
+#| column: page-right
+#| code-fold: true
+#| code-summary: "Code: robustness table"
+rob <- do.call(rbind, lapply(file.path(root, "code", "robustness", "results",
+  c("r13_positional_error.csv", "r15_r01_redraw.csv", "r07_block_size.csv")), read.csv))
+main <- grepl("report", rob$version, ignore.case = TRUE)        # first rows of each script: the test as above
+stopifnot(all(abs(rob$gap[main] - results$gap[match(rob$sample[main], results$sample)]) < 1e-9),
+          all(abs(rob$lower_bound[main] - results$lower_bound[match(rob$sample[main], results$sample)]) < 1e-9))
+versions <- data.frame(
+  version = c("13: tree share within 10 m", "13: tree share within 20 m", "13: tree share within 30 m",
+              "15: radius 15 km", "15: radius 45 km", "15: band +-1 km", "15: band +-3 km",
+              "1a: no front condition",
+              "7: 50 km x calendar quarter blocks", "7: 100 km x whole period blocks"),
+  check = rep(c("Positional error", "Matched sets", "Front line", "Bootstrap blocks"), c(3, 4, 1, 2)),
+  label = c("Tree share within 10 m", "Tree share within 20 m", "Tree share within 30 m",
+            "Radius 15 km", "Radius 45 km", "Band ±1 km", "Band ±3 km",
+            "No front condition",
+            "50 km × quarter", "100 km × whole period"))
+rob_side <- function(side) {
+  r <- rob[rob$sample == side & !main, ]
+  r[match(versions$version, r$version), ]
+}
+rob_ru <- rob_side("Russian")
+rob_ua <- rob_side("Ukrainian")
+knitr::kable(data.frame(
+  "Check" = c("Main test", ifelse(duplicated(versions$check), "", versions$check)),
+  "Version" = c("30 km, ±2 km, 10 km × month", versions$label),
+  "Russian: gap" = pts(c(ru$gap, rob_ru$gap)),
+  "Russian: lower bound" = pts(c(ru$lower_bound, rob_ru$lower_bound)),
+  "Ukrainian: gap" = pts(c(ua$gap, rob_ua$gap)),
+  "Ukrainian: lower bound" = pts(c(ua$lower_bound, rob_ua$lower_bound)),
+  check.names = FALSE), align = "llrrrr")
+```
+
+H~0~ is rejected for both samples in every version, with a one-sided p of `r sprintf("%.3f", max(rob_ru$p, rob_ua$p))` (@tbl-robustness). The gap stays between `r pts(min(rob_ru$gap))` and `r pts(max(rob_ru$gap))` points in the Russian sample and between `r pts(min(rob_ua$gap))` and `r pts(max(rob_ua$gap))` in the Ukrainian, and the lower bound does not fall below `r pts(min(rob_ru$lower_bound))` and `r pts(min(rob_ua$lower_bound))`. The positional-error check gives the smallest gaps: the gap shrinks as the radius grows, mostly because the records' own tree share falls while that of the random points barely changes. The result therefore does not depend on the exact pixel under each point.
 
 ## Conclusion
 
-Our evidence indicates that the spatial dynamics of **conflict** differ from the spatial dynamics of **misgovernance**.
+For both the Russian and the Ukrainian sample, H~0~ is rejected: artillery records in the Ukraine Control Map archive fall on tree-cover pixels more often than matched random points from the same area, week and distance behind the front (gaps of `r pts(ru$gap)` and `r pts(ua$gap)` percentage points, one-sided p = `r sprintf("%.3f", ru$p)` in both).
+
+## Discussion
+
+On both sides, recorded artillery sits on tree cover several times more often than the surrounding land would suggest. This fits the doctrine and field reports reviewed above, but the design cannot separate where artillery is placed from which positions end up in the archive. Those sources also distinguish hides from firing positions [@watling2023; @atp3_09_50], so guns recorded while firing in the open would make the gap smaller, not larger.
+
+Four limits apply.
+
+- **Records, not positions.** The sample consists of artillery that was filmed, posted, geolocated and archived. Canopy hides guns from cameras as well as from enemy observers [@marino2005jigsaw], which would work against the result, but other steps may work for it; the net direction is unknown, and the random points pass through none of these steps [@weidmann2016; @phillips2009]. The result describes recorded artillery, not all artillery positions.
+- **Map date.** WorldCover shows land cover in 2021. Forests in parts of Ukraine were disturbed in 2022 [@matsala2024], so the result concerns tree cover as mapped for 2021. Deciduous canopy also conceals less when bare [@attp3_34_39], so a tree-cover pixel does not mean leaf cover for records made in winter.
+- **Positional error.** Coordinates come from geolocated footage. A shift of a few metres can move a point across a class boundary [@vanzoest2021], and many tree lines in this landscape are narrow windbreaks. The random points carry no such error. Random error alone cannot create a gap: under H~0~ a displaced record is still a point from the land around it. If artillery does favour tree cover, random error mostly moves records off narrow tree lines, since only `r pct(ru$random_share)` of the Russian and `r pct(ua$random_share)` of the Ukrainian random points lie on tree cover, and so makes the gap smaller. The exception is guns placed just outside tree lines, which error could move onto them; the result would then describe closeness to trees rather than cover. Systematic error can work either way. Geolocators who match footage to visible tree lines may place points on them, which would make the gap larger; for this alone to produce the gap, about `r needed(ru)` of Russian and `r needed(ua)` of Ukrainian records would have to sit on tree cover while their true positions had the tree share of their random points. Coarse coordinates placed on a village or a road would make the gap smaller. The positional-error check in [Robustness Checks](#sec-robustness) replaces the pixel under each point with the tree share around it.
+- **Classification and front line.** Records were classified by a language model from short descriptions. The hand check covers 50 descriptions, and artillery records missed by the keyword screen were not estimated. The weekly front line is only as fine as the settlement polygons and the control data, so "the same distance behind the line" holds relative to that line.
+
+A natural next step is to ask whether artillery favours the forest edge rather than tree cover as such. A gun at the edge of a tree belt can fire from open ground and move back under the canopy within minutes, so an edge preference would fit the switch between firing position and hide described in the field reports [@watling2023; @atp3_09_50]. A simple design would measure, for each record, the distance from its 10 m pixel to the nearest boundary between tree cover and open land (grassland, cropland, shrubland or bare ground). Because tree belts cut the fields of south-eastern Ukraine into a fine grid, almost any point is close to an edge, so the reference should be local: the record's edge distance is ranked among all tree and open pixels within 250 m of it, keeping only records where both classes cover at least 5% of that disk. Under the null hypothesis the mean rank percentile is 0.5; a one-sided test of a smaller value, with the same 10 km × month block bootstrap, would show whether records sit closer to the edge than the land around them.
+
+## Reproducibility {#sec-reproducibility}
+
+- **Raw data** (about 2 GB, not included): the Ukraine Control Map archive (daily KMZ snapshots, 2023–2024) [@projectowl_ucm], VIINA 2.0 territorial control and Thiessen polygons [@viina2023], the five ESA WorldCover 2021 v200 tiles [@esa2022], and Natural Earth admin-1 boundaries [@naturalearth]. The archive snapshots are the 756 files in the folders `2022/` (from 8 December 2022), `2023/` and `2024/` of the map's public daily backups, [github.com/owlmaps/UAControlMapBackups](https://github.com/owlmaps/UAControlMapBackups); the files used here are identical to them. `code/paths.R` sets where the code looks for them, and `code/download_worldcover.R` downloads the WorldCover tiles.
+- **Text from the archive**: the descriptions and source links of the records (in `data/artillery_records.csv` and the pop-ups of @fig-map) and the descriptions in `data-raw/judgments/` are copied from the Ukraine Control Map. Project Owl publishes no licence for the map's content; the text remains theirs and is included only so that the readings can be joined to the archive points and checked.
+- **Processing scripts** (`code/`, R), from the raw data to the files in `data/`: `01_extract_kmz.R` reads the archive snapshots and extracts the geolocated points with their dates, sides and descriptions; `02_viina_control.R` and `03_weekly_control.R` derive the weekly control of each place; `build_sample.R` draws the weekly front line, selects the study area, applies the keyword screen and the identification, and draws the random points (seed 20261126). The identification by Claude and the re-reading with the side code are stored as inputs in `data-raw/judgments/` and joined to the points, not re-run. `R/prepare_landcover.R` and `R/prepare_oblasts.R` make the display layers and the oblast boundaries. `code/README.md` lists every input and output.
+- **Analysis code**: `index.qmd` runs the test from the files in `data/` alone, so the report renders without the raw data (`quarto render`). The tables, figures and test results are computed during rendering, with the seed 20261126; when the WorldCover tiles are present, the stored pixel values are also checked against them. `R/` holds the code of the map and the matched-set figure, and `code/robustness/` the four robustness checks, whose results @tbl-robustness reads. All scripts are listed in the [Code Appendix](#sec-code). Software: R 4.6.1 (ggplot2 4.0.3, sf 1.1.3, terra 1.9.50, leaflet 2.2.3, xml2 1.6.0, data.table 1.18.6.1, jsonlite 2.0.0, knitr 1.52) and Quarto 1.11.9.
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
+
+## Code Appendix {#sec-code}
+
+The scripts below are shown but not run when the report is rendered, because they need the raw data. The code of the test, the map and the matched-set figure is in the Article Notebook (left sidebar), next to its results. `code/README.md` gives the order in which to run the scripts and their inputs.
+
+### Sample construction
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/paths.R: where the raw data are; shared constants"
+#| file: !expr file.path(root, "code", "paths.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/download_worldcover.R: download the five WorldCover tiles"
+#| file: !expr file.path(root, "code", "download_worldcover.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/01_extract_kmz.R: step 1, geolocated points from the KMZ snapshots"
+#| file: !expr file.path(root, "code", "01_extract_kmz.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/02_viina_control.R: step 2, daily control of each VIINA place"
+#| file: !expr file.path(root, "code", "02_viina_control.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/03_weekly_control.R: step 3, weekly control of each place"
+#| file: !expr file.path(root, "code", "03_weekly_control.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/judgments.R: the judgment table of the screened points"
+#| file: !expr file.path(root, "code", "judgments.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/tess_front.R: weekly front line, distance to it, WorldCover lookup"
+#| file: !expr file.path(root, "code", "tess_front.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/sample_lib.R: study area, keyword screen, random points"
+#| file: !expr file.path(root, "code", "sample_lib.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/build_sample.R: writes the files in data/"
+#| file: !expr file.path(root, "code", "build_sample.R")
+```
+
+### Display layers
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "R/prepare_landcover.R: coarsened land cover for the map and the matched-set figure"
+#| file: !expr file.path(root, "R", "prepare_landcover.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "R/prepare_oblasts.R: oblast boundaries"
+#| file: !expr file.path(root, "R", "prepare_oblasts.R")
+```
+
+### Robustness checks
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/robustness/common.R: shared paths and the test functions"
+#| file: !expr file.path(root, "code", "robustness", "common.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/robustness/r13_positional_error.R: positional error"
+#| file: !expr file.path(root, "code", "robustness", "r13_positional_error.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/robustness/r15_r01_redraw.R: matched sets and front line"
+#| file: !expr file.path(root, "code", "robustness", "r15_r01_redraw.R")
+```
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "code/robustness/r07_block_size.R: bootstrap blocks"
+#| file: !expr file.path(root, "code", "robustness", "r07_block_size.R")
+```
+

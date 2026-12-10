@@ -1,4 +1,19 @@
-@font-face {
-  font-family: "Caslon";
-  src: url("assets/adobe-caslon-pro-4.otf") format("opentype");
+/* Libre Caslon Text (SIL Open Font License) from Google Fonts; no font file is kept in the repository */
+@import url("https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap");
+
+/* Printing (browser "Print" / "Save as PDF"). Defining the page margin boxes replaces the browser's own header and
+   footer (date, page title, localhost address); only a page number is printed. */
+@page {
+  margin: 1.5cm 1.4cm;
+  @top-center { content: ""; }
+  @bottom-center { content: counter(page); font: 9pt "Libre Caslon Text", serif; color: #666; }
+}
+
+@media print {
+  /* keep the map, its legends and its caption on one page */
+  #fig-map, #fig-map figure, .leaflet.html-widget { break-inside: avoid; page-break-inside: avoid; }
+  /* no heading alone at the foot of a page */
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  /* zoom buttons and layer switches do nothing on paper */
+  .leaflet-control-zoom, .leaflet-control-layers { display: none !important; }
 }

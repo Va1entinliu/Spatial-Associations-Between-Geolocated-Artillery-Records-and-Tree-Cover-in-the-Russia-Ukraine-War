@@ -1,27 +1,26 @@
 project:
   type: manuscript
   output-dir: docs
+  render:
+    - index.qmd    # only the article; otherwise the copy Quarto leaves in docs/ is picked up on the next render
 
 manuscript:
   article: index.qmd
   code-links:
     - repo
-    - text: Use This Template
-      icon: box-arrow-up-right
-      href: https://github.com/new?template_name=ppol6805-project-template&template_owner=jpowerj
-      target: _blank
 
 format:
   html:
     df-print: kable
-    css: "./style.css"
-    mainfont: "Caslon, serif"
-  pdf: default
-  # docx: default
-  # jats: default
+    css: style.css
+    mainfont: "Libre Caslon Text, serif"
+    toc: true
+    resource-path: [".", ".."]   # the notebook preview is rendered from docs/ and must find the csl and bib one level up
+  # PDF dropped: it needs TinyTeX and cannot hold the interactive map.
 
+# Render with `quarto render` (whole project). freeze: auto re-runs the code whenever index.qmd changes; after changing
+# only R/ or data/, delete _freeze/ first. (`quarto render index.qmd` writes the notebook preview to docs/docs/.)
 execute:
-  freeze: true
-
-
-
+  freeze: auto
+  warning: false
+  message: false

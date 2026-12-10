@@ -1,0 +1,14 @@
+                            version    sample sets sets_with_5 record_share
+       Report: 10 km x month blocks   Russian 1032        1031         54.5
+       Report: 10 km x month blocks Ukrainian  349         349         59.9
+ 7: 50 km x calendar quarter blocks   Russian 1032        1031         54.5
+ 7: 50 km x calendar quarter blocks Ukrainian  349         349         59.9
+    7: 100 km x whole period blocks   Russian 1032        1031         54.5
+    7: 100 km x whole period blocks Ukrainian  349         349         59.9
+ random_share  gap lower_bound largest_reshuffle     p sets_per_block
+         19.8 34.7        31.7               4.5 0.001           1.65
+         15.8 44.1        38.8               7.3 0.001           1.26
+         19.8 34.7        31.3               4.5 0.001           7.42
+         15.8 44.1        39.3               8.7 0.001           3.23
+         19.8 34.7        31.7               4.5 0.001          79.38
+         15.8 44.1        38.9               6.9 0.001          26.85

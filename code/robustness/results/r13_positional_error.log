@@ -1,0 +1,22 @@
+pixel size: 6.1 m east-west, 9.2 m north-south
+r = 10 m: 5.5 pixels with data on average (min 4, max 8)
+r = 20 m: 22.2 pixels with data on average (min 20, max 25)
+r = 30 m: 49.9 pixels with data on average (min 47, max 54)
+                            version    sample sets sets_with_5 record_share
+ 13: pixel under the point (report)   Russian 1032        1031         54.5
+ 13: pixel under the point (report) Ukrainian  349         349         59.9
+         13: tree share within 10 m   Russian 1032        1031         53.7
+         13: tree share within 10 m Ukrainian  349         349         59.3
+         13: tree share within 20 m   Russian 1032        1031         51.3
+         13: tree share within 20 m Ukrainian  349         349         55.5
+         13: tree share within 30 m   Russian 1032        1031         48.4
+         13: tree share within 30 m Ukrainian  349         349         51.2
+ random_share  gap lower_bound largest_reshuffle     p sets_per_block
+         19.8 34.7        31.7               4.5 0.001           1.65
+         15.8 44.1        38.8               7.3 0.001           1.26
+         19.6 34.1        31.3               3.7 0.001           1.65
+         15.8 43.5        38.7               6.4 0.001           1.26
+         19.7 31.6        29.0               3.6 0.001           1.65
+         15.6 39.9        35.7               5.9 0.001           1.26
+         19.6 28.8        26.3               3.5 0.001           1.65
+         15.7 35.5        31.9               5.4 0.001           1.26

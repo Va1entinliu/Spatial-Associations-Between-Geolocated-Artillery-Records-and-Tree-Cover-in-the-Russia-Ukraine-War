@@ -1,0 +1,10 @@
+step,count,note
+"Geolocated points in the Ukraine Control Map archive, 2023-2024",26571,
+"Within 60 km of the weekly front line, on WorldCover land",23748,
+In a mapped object category,19230,
+Description matches the broad artillery keyword screen,5158,"4,279 distinct descriptions"
+Identified as artillery by Claude Opus 5.5 from the description (first pass),1326,"992 Russian, 334 Ukrainian"
+Re-read with the archive's side code: shelling records and cannot-tell records,3001,"55 changed to artillery, 8 from cannot-tell to not artillery"
+"Spot check by hand: screened descriptions, stratified by the identification result",50,read and classified by the author; 100% agreement with Claude
+Final sample: artillery records with at least one matched random point,1381,"1,032 Russian, 349 Ukrainian"
+Matched random points,6901,"5,156 Russian, 1,745 Ukrainian"
