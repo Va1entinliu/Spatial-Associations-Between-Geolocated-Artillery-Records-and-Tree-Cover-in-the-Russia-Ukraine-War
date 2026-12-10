@@ -9,6 +9,7 @@ Rendered report: <https://va1entinliu.github.io/Spatial-Associations-Between-Geo
 | Path | What it is |
 |---|---|
 | `index.qmd` | The manuscript: text, figures and R code |
+| `index.html` | Sends visitors of the site root to the rendered report in `docs/` |
 | `data/matched_sets.csv` | Input of the test: 1,381 artillery records and their 6,901 matched random points, with the land-cover value of each point |
 | `data/artillery_records.csv` | The 1,381 artillery records, one row each |
 | `data/sample_flow.csv` | Sample size at each step from the Ukraine Control Map archive to the final sample |
